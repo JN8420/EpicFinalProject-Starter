@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.util.ArrayList;
 
 /**
  * Controls the main game flow and menu system.
@@ -13,6 +14,7 @@ public class Game {
     private Scanner input;
     private Player player;
     private boolean running;
+    private ArrayList<Item> inventory;
 
     /**
      * Constructs the game and prepares required resources.
@@ -20,13 +22,14 @@ public class Game {
     public Game() {
         input = new Scanner(System.in);
         running = true;
+        inventory = new ArrayList<>();
     }
 
     /**
      * Starts the game loop.
      */
     public void start() {
-        Utils.printHeader("Welcome to the Java EPIC Final Project");
+        Utils.printHeader("Welcome to the Java EPIC Final Project, Week 2");
 
         while (running) {
             displayMenu();
@@ -43,12 +46,14 @@ public class Game {
                     viewPlayer();
                     break;
                 case 4:
-                    runPlaceholderAction();
+                    createItem();
                     break;
                 case 5:
-                    exitGame();
+                    viewInventory();
                     break;
-                default:
+                case 6:
+                    exitGame();
+                    break;                default:
                     System.out.println("Invalid choice. Please select a valid menu option.");
             }
         }
@@ -65,8 +70,9 @@ public class Game {
         System.out.println("1. Create Player");
         System.out.println("2. Choose Game Theme");
         System.out.println("3. View Player");
-        System.out.println("4. Start Placeholder Action");
-        System.out.println("5. Exit");
+        System.out.println("4. Create Item");
+        System.out.println("5. View Inventory");
+        System.out.println("6. Exit");
         System.out.println("================================");
     }
 
@@ -138,19 +144,33 @@ public class Game {
                 : player.getGameMode().getDisplayName()));
     }
 
-    /**
-     * Placeholder method students can replace with real features later.
+/**
+     * Creates a new item and adds it to the inventory.
      */
-    private void runPlaceholderAction() {
-        if (player == null) {
-            System.out.println("Create a player first.");
-            return;
-        }
-
-        System.out.println(player.getName() + " is getting ready for future missions...");
-        System.out.println("This is a placeholder for later gameplay features.");
+    private void createItem() {
+        String itemName = Utils.readNonEmptyString(input, "Enter item name: ");
+        String itemTier = Utils.readNonEmptyString(input, "Enter item tier (e.g., Common, Divine): ");
+        
+        Item newItem = new Item(itemName, itemTier);
+        inventory.add(newItem);
+        
+        System.out.println();
+        System.out.println("Successfully forged: " + itemName);
     }
 
+    /**
+     * Displays all items currently stored in the inventory ArrayList.
+     */
+    private void viewInventory() {
+        Utils.printHeader("INVENTORY");
+        if (inventory.isEmpty()) {
+            System.out.println("Your inventory is currently empty.");
+        } else {
+            for (Item item : inventory) {
+                System.out.println("- " + item.getName() + " [" + item.getRarityTier() + " Tier]");
+            }
+        }
+    }
     /**
      * Ends the game loop.
      */
