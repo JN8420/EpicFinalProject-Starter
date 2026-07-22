@@ -3,6 +3,7 @@
  * 
  * Programmers will expand this class in later weeks.
  */
+// Stats for every character
 public class Character {
     
     private String name;
@@ -58,7 +59,7 @@ public class Character {
     public void performAction() {
         System.out.println(name + " circulates spiritual energy to attck!");
     }
-
+// Training cost
     public void cultivateQi() {
         if (this.sp >= 10 && this.hp > 5) {
             this.sp -= 10; // SP cost to train

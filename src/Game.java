@@ -56,7 +56,7 @@ public class Game {
             case 4:
                 viewInventory();
                 break;
-            case 5:
+            case 5: // Adds 2 pre-made NPCs to the Party
                 addCharacter();
                 break;
             case 6:
@@ -65,17 +65,17 @@ public class Game {
             case 7:
                 viewMissions(); // <-- Handles viewing the mission!
                 break;
-            case 8:
+            case 8:	// This is a option that only shows up when you level up the character.
                 if (isVillagerReady()) {
                     monsterCombat();
                 } else {
                     startTrainingMission();
                 }
                 break;
-            case 9:
+            case 9:	// Resting restores all HP and SP values
                 restParty();
                 break;
-            case 10:
+            case 10: // Exit can end the program before it reaches the Game Over feature
                 exitGame();
                 break;
             default:
@@ -108,7 +108,7 @@ public class Game {
         
         System.out.println("6. View Party");
         System.out.println("7. View Missions");
-        
+        // The change in Menu once you do a certain action.
         if (isVillagerReady()) {
             System.out.println("8. Start Monster Combat");
         } else {
@@ -122,7 +122,7 @@ public class Game {
 
     /**
      * Creates a player if one does not already exist.
-     */
+     */ //Player must be created before anything is available to the user.
     private void createPlayer() {
         if (player != null) {
             System.out.println("A player has already been created.");
@@ -138,7 +138,7 @@ public class Game {
 
     /**
      * Displays current player information.
-     */
+     */ // This display is only for your created character
     private void viewPlayer() {
         if (player == null) {
             System.out.println("No player has been created yet.");
@@ -148,7 +148,7 @@ public class Game {
         Utils.printHeader("PLAYER INFO");
         System.out.println("Name: " + player.getName());
         System.out.println("Level: " + player.getLevel());
-        
+        // Weapon/Item you create is added to your Character
         if (inventory.isEmpty()) {
             System.out.println("Weapon: None");
         } else {
@@ -159,7 +159,7 @@ public class Game {
 
     /**
      * Creates a new item and adds it to the inventory.
-     */
+     */ // This is a power bonus you can add to your character
     private void createItem() {
         if (itemCreated) {
             System.out.println("You have already forged your artifact!");
@@ -191,7 +191,7 @@ public class Game {
     
     /**
      * Displays all items currently stored in the inventory ArrayList.
-     */
+     */ //Shows the item you created with it's power value
     private void viewInventory() {
         Utils.printHeader("INVENTORY");
         if (inventory.isEmpty()) {
@@ -205,7 +205,7 @@ public class Game {
     
     /**
      * Ends the game loop.
-     */
+     */ // Ends the game before you reach the end.
     private void exitGame() {
         System.out.println("Exiting program. Thanks for playing.");
         running = false;
@@ -232,7 +232,7 @@ public class Game {
         charactersAdded = true;
         System.out.println("Cultivators have been added to your party!");
     }
-
+// view the whole party and their stats
     private void viewCharacters() {
         System.out.println("\n--- PARTY ROSTER ---");
         if (party == null || party.isEmpty()) {
@@ -243,7 +243,7 @@ public class Game {
             }
         }
     }
-
+// This was meant for an action, but moved to the ending to fit better.
     private void performCharacterAction() {
         System.out.println("\n--- COMBAT PHASE ---");
         if (party == null || party.isEmpty()) {
@@ -254,7 +254,7 @@ public class Game {
             }
         }
     }
-    
+    // This is the quest line that will lead to the ending, ONLY if you train your character
     private void startTrainingMission() {
         System.out.println("\n--- SECT TRAINING GROUNDS ---");
         
@@ -284,7 +284,7 @@ public class Game {
             input.nextLine();
         }
     }
-    
+    // Mission is only for visuals
     private void viewMissions() {
         Utils.printHeader("ACTIVE MISSIONS");
         if (missions.isEmpty()) {
@@ -295,7 +295,7 @@ public class Game {
             }
         }
     }
-    
+    // Villager is a placeholder for Player made Character
     private boolean isVillagerReady() {
         String mainName = (player != null) ? player.getName() : "Villager";
         
@@ -308,7 +308,7 @@ public class Game {
         }
         return false;
     }
-    
+    // This is the ending of the game.
     private void monsterCombat() {
         System.out.println("\n--- MONSTER COMBAT ---");
         System.out.println("Your sect prepares for battle!");
@@ -321,7 +321,7 @@ public class Game {
         
         running = false; 
     }
-
+// Recovery feature so you can train as much as you want, until you trigger the ending.
     private void restParty() {
         System.out.println("\n--- SECT RECOVERY ---");
         if (party == null || party.isEmpty()) {
