@@ -8,10 +8,10 @@ public class DemonicCultivator extends Character {
 
     @Override
     public void performAction() {
-        System.out.println(getName() + " absorbs ambient spiritual energy using forbidden arts!");
+        System.out.println(getName() + " readys a demonic fireball!");
     }
     @Override
     public String getSummary() {
-        return "Demonic Cultivator: " + getName() + " | Forbidden Power: " + getPower() + " | Weapon: Demon Staff | HP: " + getHp() + " | SP: " + getSp() + " | XP: " + getXp();
+        return "Demonic Cultivator: " + getName() + " | Level: " + getLevel() + " | Spiritual Power: " + getPower() + " | Weapon: Demon Staff | HP: " + getHp() + " | SP: " + getSp() + " | XP: " + getXp();
     }
 }

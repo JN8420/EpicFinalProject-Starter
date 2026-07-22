@@ -11,7 +11,8 @@ public class Player {
     private String name;
     private int level;
     private GameMode gameMode;
-
+    private int power = 0;
+    
     /**
      * Creates a player with a name and default starting values.
      *
@@ -45,5 +46,12 @@ public class Player {
 
     public void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
+    }
+    public int getPower() {
+        return power;
+    }
+
+    public void setPower(int power) {
+        this.power = power;
     }
 }

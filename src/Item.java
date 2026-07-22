@@ -1,10 +1,10 @@
 public class Item {
     private String name;
-    private String rarityTier; 
-
-    public Item(String name, String rarityTier) {
+    private int power;
+    
+    public Item(String name, int power) {
         this.name = name;
-        this.rarityTier = rarityTier;
+        this.power = power;
     }
 
     public String getName() {
@@ -15,11 +15,11 @@ public class Item {
         this.name = name;
     }
 
-    public String getRarityTier() {
-        return rarityTier;
+    public int getPower() {
+        return power;
     }
 
-    public void setRarityTier(String rarityTier) {
-        this.rarityTier = rarityTier;
+    public void setPower(int power) {
+        this.power = power;
     }
 }

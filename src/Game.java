@@ -16,6 +16,9 @@ public class Game {
     private boolean running;
     private ArrayList<Item> inventory;
     private ArrayList<Character> party;
+    private boolean itemCreated = false;
+    private boolean charactersAdded = false;
+    private ArrayList<Mission> missions;
 
     /**
      * Constructs the game and prepares required resources.
@@ -25,6 +28,9 @@ public class Game {
         running = true;
         inventory = new ArrayList<>();
         party = new ArrayList<>();
+        missions = new ArrayList<>();
+        // Automatically add your ultimate mission when the game starts!
+        missions.add(new Mission("Defeat the Enemy Sect"));
     }
 
     /**
@@ -42,55 +48,74 @@ public class Game {
                 createPlayer();
                 break;
             case 2:
-                chooseGameMode();
-                break;
-            case 3:
                 viewPlayer();
                 break;
-            case 4:
+            case 3:
                 createItem();
                 break;
-            case 5:
+            case 4:
                 viewInventory();
                 break;
-            case 6:
+            case 5:
                 addCharacter();
                 break;
-            case 7:
+            case 6:
                 viewCharacters();
                 break;
+            case 7:
+                viewMissions(); // <-- Handles viewing the mission!
+                break;
             case 8:
-                performCharacterAction();
+                if (isVillagerReady()) {
+                    monsterCombat();
+                } else {
+                    startTrainingMission();
+                }
                 break;
             case 9:
-                startTrainingMission();
+                restParty();
                 break;
             case 10:
                 exitGame();
                 break;
             default:
                 System.out.println("Invalid choice. Please select a valid menu option.");
+            }
         }
-        }
-
-        input.close();
-    }
+    } // <-- Closed the while loop and the start() method properly here!
 
     /**
      * Displays the main menu.
      */
     private void displayMenu() {
-        System.out.println();
-        System.out.println("========== MAIN MENU ==========");
-        System.out.println("1. Create Player");
-        System.out.println("2. Choose Game Theme");
-        System.out.println("3. View Player");
-        System.out.println("4. Create Item");
-        System.out.println("5. View Inventory");
-        System.out.println("6. Add Character");
-        System.out.println("7. View Characters");
-        System.out.println("8. Perform Character Action");
-        System.out.println("9. Start Sect Training");
+        System.out.println("\n========== MAIN MENU ==========");
+        System.out.println("1. Create New Player");
+        System.out.println("2. View Player Info");
+        
+        if (!itemCreated) {
+            System.out.println("3. Create (1) Item");
+        } else {
+            System.out.println("3. --- Artifact Forged ---");
+        }
+        
+        System.out.println("4. View Inventory");
+        
+        if (!charactersAdded) {
+            System.out.println("5. Recruit Party Members");
+        } else {
+            System.out.println("5. --- Party Recruited ---");
+        }
+        
+        System.out.println("6. View Party");
+        System.out.println("7. View Missions");
+        
+        if (isVillagerReady()) {
+            System.out.println("8. Start Monster Combat");
+        } else {
+            System.out.println("8. Start Combat Training");
+        }
+        
+        System.out.println("9. Rest and Recover");
         System.out.println("10. Exit");
         System.out.println("===============================");
     }
@@ -112,41 +137,6 @@ public class Game {
     }
 
     /**
-     * Allows the user to choose a theme for the project.
-     */
-    private void chooseGameMode() {
-        if (player == null) {
-            System.out.println("Create a player first before choosing a theme.");
-            return;
-        }
-
-        System.out.println();
-        System.out.println("Choose your theme:");
-        System.out.println("1. Fantasy Dungeon");
-        System.out.println("2. Cyber Hacker");
-        System.out.println("3. Space Explorer");
-
-        int choice = Utils.readInt(input, "Enter your theme choice: ");
-
-        switch (choice) {
-            case 1:
-                player.setGameMode(GameMode.FANTASY_DUNGEON);
-                break;
-            case 2:
-                player.setGameMode(GameMode.CYBER_HACKER);
-                break;
-            case 3:
-                player.setGameMode(GameMode.SPACE_EXPLORER);
-                break;
-            default:
-                System.out.println("Invalid theme choice.");
-                return;
-        }
-
-        System.out.println("Theme selected: " + player.getGameMode().getDisplayName());
-    }
-
-    /**
      * Displays current player information.
      */
     private void viewPlayer() {
@@ -158,24 +148,47 @@ public class Game {
         Utils.printHeader("PLAYER INFO");
         System.out.println("Name: " + player.getName());
         System.out.println("Level: " + player.getLevel());
-        System.out.println("Theme: " + (player.getGameMode() == null
-                ? "Not selected"
-                : player.getGameMode().getDisplayName()));
+        
+        if (inventory.isEmpty()) {
+            System.out.println("Weapon: None");
+        } else {
+            Item weapon = inventory.get(0);
+            System.out.println("Weapon: " + weapon.getName() + " [+" + weapon.getPower() + " Power]");
+        }
     }
 
-/**
+    /**
      * Creates a new item and adds it to the inventory.
      */
     private void createItem() {
+        if (itemCreated) {
+            System.out.println("You have already forged your artifact!");
+            return;
+        }
+
         String itemName = Utils.readNonEmptyString(input, "Enter item name: ");
-        String itemTier = Utils.readNonEmptyString(input, "Enter item tier (e.g., Common, Divine): ");
+        int itemPower = (int)(Math.random() * 91) + 10;
         
-        Item newItem = new Item(itemName, itemTier);
+        Item newItem = new Item(itemName, itemPower);
         inventory.add(newItem);
         
-        System.out.println();
-        System.out.println("Successfully forged: " + itemName);
+        if (player != null) {
+            player.setPower(player.getPower() + itemPower);
+        }
+        
+        if (charactersAdded) {
+            String mainName = (player != null) ? player.getName() : "Villager";
+            for (Character c : party) {
+                if (c.getName().equals(mainName)) {
+                    c.setPower(c.getPower() + itemPower);
+                }
+            }
+        }
+        
+        itemCreated = true;
+        System.out.println("\nSuccessfully forged: " + itemName + " (Power Bonus: +" + itemPower + ")");
     }
+    
     /**
      * Displays all items currently stored in the inventory ArrayList.
      */
@@ -185,10 +198,11 @@ public class Game {
             System.out.println("Your inventory is currently empty.");
         } else {
             for (Item item : inventory) {
-                System.out.println("- " + item.getName() + " [" + item.getRarityTier() + " Tier]");
+                System.out.println("- " + item.getName() + " [+" + item.getPower() + " Power]");
             }
         }
     }
+    
     /**
      * Ends the game loop.
      */
@@ -196,11 +210,26 @@ public class Game {
         System.out.println("Exiting program. Thanks for playing.");
         running = false;
     }
+    
     private void addCharacter() {
-        // This simulates recruiting members to your sect
-        party.add(new SwordCultivator("Jian", 9000));
-        party.add(new DemonicCultivator("Mo", 8500));
-        party.add(new Character("Villager", 10));
+        if (charactersAdded) {
+            System.out.println("You have already recruited your party!");
+            return;
+        }
+
+        // Force the user to create a player first so the name is never "Villager" by accident!
+        if (player == null) {
+            System.out.println("You must create a player (Option 1) before recruiting your party!");
+            return;
+        }
+
+        int startingPower = 10 + player.getPower();
+
+        party.add(new SwordCultivator("Jian", 90));
+        party.add(new DemonicCultivator("Mo", 85));
+        party.add(new Character(player.getName(), startingPower)); // Uses the player's name directly!
+        
+        charactersAdded = true;
         System.out.println("Cultivators have been added to your party!");
     }
 
@@ -210,7 +239,7 @@ public class Game {
             System.out.println("Your party is empty. Add characters first!");
         } else {
             for (Character c : party) {
-                System.out.println(c.getSummary()); // Uses the overridden summary
+                System.out.println(c.getSummary());
             }
         }
     }
@@ -221,10 +250,11 @@ public class Game {
             System.out.println("No one is here to fight!");
         } else {
             for (Character c : party) {
-                c.performAction(); // Triggers the polymorphic combat action!
+                c.performAction();
             }
         }
     }
+    
     private void startTrainingMission() {
         System.out.println("\n--- SECT TRAINING GROUNDS ---");
         
@@ -238,7 +268,6 @@ public class Game {
             System.out.println((i + 1) + ". " + party.get(i).getName());
         }
 
-        // We use a try-catch block here to handle invalid input safely, meeting a Week 4 goal.
         try {
             int choice = Utils.readInt(input, "Enter the number of the cultivator: ");
             
@@ -246,14 +275,61 @@ public class Game {
                 Character selectedChar = party.get(choice - 1);
                 System.out.println("\n" + selectedChar.getName() + " enters seclusion to train...");
                 
-                // Trigger the state change
                 selectedChar.cultivateQi();
             } else {
                 System.out.println("Invalid selection. Training canceled.");
             }
         } catch (Exception e) {
             System.out.println("Invalid input detected. Please enter a valid number.");
-            input.nextLine(); // clear the scanner buffer
+            input.nextLine();
+        }
+    }
+    
+    private void viewMissions() {
+        Utils.printHeader("ACTIVE MISSIONS");
+        if (missions.isEmpty()) {
+            System.out.println("No active missions.");
+        } else {
+            for (Mission m : missions) {
+                System.out.println("- " + m.getTitle() + " [Status: In Progress]");
+            }
+        }
+    }
+    
+    private boolean isVillagerReady() {
+        String mainName = (player != null) ? player.getName() : "Villager";
+        
+        if (party != null) {
+            for (Character c : party) {
+                if (c.getName().equals(mainName) && c.getLevel() >= 2) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    private void monsterCombat() {
+        System.out.println("\n--- MONSTER COMBAT ---");
+        System.out.println("Your sect prepares for battle!");
+        
+        performCharacterAction();
+        
+        System.out.println("\nSuddenly, an ancient beast from the Divine Realm descends...");
+        System.out.println("The enemy was too strong! Your entire sect has been wiped out.");
+        System.out.println("\n========== GAME OVER ==========");
+        
+        running = false; 
+    }
+
+    private void restParty() {
+        System.out.println("\n--- SECT RECOVERY ---");
+        if (party == null || party.isEmpty()) {
+            System.out.println("There is no one here to rest.");
+        } else {
+            for (Character c : party) {
+                c.rest();
+            }
         }
     }
 }
