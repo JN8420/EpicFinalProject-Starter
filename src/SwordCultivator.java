@@ -7,11 +7,12 @@ public class SwordCultivator extends Character {
     }
 
     @Override
-    public String getSummary() {
-        return "Sword Cultivator: " + getName() + " | Spiritual Power: " + getPower() + " | Weapon: Flying Sword";
-    }
-    @Override
     public void performAction() {
         System.out.println(getName() + " summons a devastating flying sword array!");
     }
+    @Override
+    public String getSummary() {
+        return "Sword Cultivator: " + getName() + " | Spiritual Power: " + getPower() + " | Weapon: Flying Sword | HP: " + getHp() + " | SP: " + getSp() + " | XP: " + getXp();
+    }
+    
 }

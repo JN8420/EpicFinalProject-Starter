@@ -63,6 +63,9 @@ public class Game {
                 performCharacterAction();
                 break;
             case 9:
+                startTrainingMission();
+                break;
+            case 10:
                 exitGame();
                 break;
             default:
@@ -87,7 +90,8 @@ public class Game {
         System.out.println("6. Add Character");
         System.out.println("7. View Characters");
         System.out.println("8. Perform Character Action");
-        System.out.println("9. Exit");
+        System.out.println("9. Start Sect Training");
+        System.out.println("10. Exit");
         System.out.println("===============================");
     }
 
@@ -219,6 +223,37 @@ public class Game {
             for (Character c : party) {
                 c.performAction(); // Triggers the polymorphic combat action!
             }
+        }
+    }
+    private void startTrainingMission() {
+        System.out.println("\n--- SECT TRAINING GROUNDS ---");
+        
+        if (party == null || party.isEmpty()) {
+            System.out.println("You have no cultivators in your sect. Add characters first!");
+            return;
+        }
+
+        System.out.println("Select a cultivator to train:");
+        for (int i = 0; i < party.size(); i++) {
+            System.out.println((i + 1) + ". " + party.get(i).getName());
+        }
+
+        // We use a try-catch block here to handle invalid input safely, meeting a Week 4 goal.
+        try {
+            int choice = Utils.readInt(input, "Enter the number of the cultivator: ");
+            
+            if (choice > 0 && choice <= party.size()) {
+                Character selectedChar = party.get(choice - 1);
+                System.out.println("\n" + selectedChar.getName() + " enters seclusion to train...");
+                
+                // Trigger the state change
+                selectedChar.cultivateQi();
+            } else {
+                System.out.println("Invalid selection. Training canceled.");
+            }
+        } catch (Exception e) {
+            System.out.println("Invalid input detected. Please enter a valid number.");
+            input.nextLine(); // clear the scanner buffer
         }
     }
 }
