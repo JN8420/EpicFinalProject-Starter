@@ -15,6 +15,7 @@ public class Game {
     private Player player;
     private boolean running;
     private ArrayList<Item> inventory;
+    private ArrayList<Character> party;
 
     /**
      * Constructs the game and prepares required resources.
@@ -23,39 +24,50 @@ public class Game {
         input = new Scanner(System.in);
         running = true;
         inventory = new ArrayList<>();
+        party = new ArrayList<>();
     }
 
     /**
      * Starts the game loop.
      */
     public void start() {
-        Utils.printHeader("Welcome to the Java EPIC Final Project, Week 2");
+        Utils.printHeader("Welcome to the Java EPIC Final Project");
 
         while (running) {
             displayMenu();
             int choice = Utils.readInt(input, "Enter your choice: ");
 
             switch (choice) {
-                case 1:
-                    createPlayer();
-                    break;
-                case 2:
-                    chooseGameMode();
-                    break;
-                case 3:
-                    viewPlayer();
-                    break;
-                case 4:
-                    createItem();
-                    break;
-                case 5:
-                    viewInventory();
-                    break;
-                case 6:
-                    exitGame();
-                    break;                default:
-                    System.out.println("Invalid choice. Please select a valid menu option.");
-            }
+            case 1:
+                createPlayer();
+                break;
+            case 2:
+                chooseGameMode();
+                break;
+            case 3:
+                viewPlayer();
+                break;
+            case 4:
+                createItem();
+                break;
+            case 5:
+                viewInventory();
+                break;
+            case 6:
+                addCharacter();
+                break;
+            case 7:
+                viewCharacters();
+                break;
+            case 8:
+                performCharacterAction();
+                break;
+            case 9:
+                exitGame();
+                break;
+            default:
+                System.out.println("Invalid choice. Please select a valid menu option.");
+        }
         }
 
         input.close();
@@ -72,8 +84,11 @@ public class Game {
         System.out.println("3. View Player");
         System.out.println("4. Create Item");
         System.out.println("5. View Inventory");
-        System.out.println("6. Exit");
-        System.out.println("================================");
+        System.out.println("6. Add Character");
+        System.out.println("7. View Characters");
+        System.out.println("8. Perform Character Action");
+        System.out.println("9. Exit");
+        System.out.println("===============================");
     }
 
     /**
@@ -157,7 +172,6 @@ public class Game {
         System.out.println();
         System.out.println("Successfully forged: " + itemName);
     }
-
     /**
      * Displays all items currently stored in the inventory ArrayList.
      */
@@ -177,5 +191,34 @@ public class Game {
     private void exitGame() {
         System.out.println("Exiting program. Thanks for playing.");
         running = false;
+    }
+    private void addCharacter() {
+        // This simulates recruiting members to your sect
+        party.add(new SwordCultivator("Jian", 9000));
+        party.add(new DemonicCultivator("Mo", 8500));
+        party.add(new Character("Villager", 10));
+        System.out.println("Cultivators have been added to your party!");
+    }
+
+    private void viewCharacters() {
+        System.out.println("\n--- PARTY ROSTER ---");
+        if (party == null || party.isEmpty()) {
+            System.out.println("Your party is empty. Add characters first!");
+        } else {
+            for (Character c : party) {
+                System.out.println(c.getSummary()); // Uses the overridden summary
+            }
+        }
+    }
+
+    private void performCharacterAction() {
+        System.out.println("\n--- COMBAT PHASE ---");
+        if (party == null || party.isEmpty()) {
+            System.out.println("No one is here to fight!");
+        } else {
+            for (Character c : party) {
+                c.performAction(); // Triggers the polymorphic combat action!
+            }
+        }
     }
 }

@@ -32,4 +32,7 @@ public class Character {
     public String getSummary() {
         return "Character: " + name + " | Power: " + power;
     }
+    public void performAction() {
+        System.out.println(name + " circulates basic spiritual energy.");
+    }
 }
